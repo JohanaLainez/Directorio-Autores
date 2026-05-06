@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core">
+
+<h:head>
+    <title>Directorio de Autores</title>
+    <link rel="stylesheet" type="text/css" href="#{request.contextPath}/resources/css/styles.css" />
+</h:head>
+
+<h:body>
+    <div class="container">
+        <h:form id="authorForm">
+
+            <div class="title">Directorio de Autores</div>
+
+            <div class="section-title">Formulario de Autores</div>
+            <div class="form-box">
+
+                <div class="form-row">
+                    <label for="authorName">Nombre del Autor:</label>
+                    <h:inputText id="authorName"
+                                 value="#{authorBean.author.authorName}"
+                                 required="true"
+                                 requiredMessage="El nombre del autor es obligatorio."
+                                 styleClass="input-text" />
+                </div>
+
+                <div class="form-row">
+                    <label for="birthDate">Fecha de Nacimiento</label>
+                    <h:inputText id="birthDate"
+                                 value="#{authorBean.author.birthDate}"
+                                 required="true"
+                                 requiredMessage="La fecha de nacimiento es obligatoria."
+                                 styleClass="input-text" />
+                </div>
+
+                <div class="form-row">
+                    <label for="phone">Teléfono</label>
+                    <h:inputText id="phone"
+                                 value="#{authorBean.author.phone}"
+                                 required="true"
+                                 requiredMessage="El teléfono es obligatorio."
+                                 validator="svPhoneValidator"
+                                 styleClass="input-text" />
+                </div>
+
+                <div class="form-row">
+                    <label for="genre">Género</label>
+                    <h:selectOneMenu id="genre"
+                                     value="#{authorBean.author.idGenre}"
+                                     required="true"
+                                     requiredMessage="Debe seleccionar un género."
+                                     styleClass="select-box">
+                        <f:selectItem itemLabel="Select" itemValue="0" />
+                        <f:selectItems value="#{authorBean.genreList}"
+                                       var="g"
+                                       itemValue="#{g.idGenre}"
+                                       itemLabel="#{g.genreName}" />
+                    </h:selectOneMenu>
+                </div>
+
+                <div class="button-area">
+                    <h:commandButton value="AGREGAR"
+                                     action="#{authorBean.save}"
+                                     rendered="#{!authorBean.editing}"
+                                     styleClass="btn-main">
+                        <f:ajax execute="@form" render="authorForm authorTable messages countPanel" />
+                    </h:commandButton>
+
+                    <h:commandButton value="ACTUALIZAR"
+                                     action="#{authorBean.update}"
+                                     rendered="#{authorBean.editing}"
+                                     styleClass="btn-main">
+                        <f:ajax execute="@form" render="authorForm authorTable messages countPanel" />
+                    </h:commandButton>
+
+                    <h:commandButton value="LIMPIAR"
+                                     action="#{authorBean.clearForm}"
+                                     immediate="true"
+                                     styleClass="btn-light">
+                        <f:ajax execute="@this" render="authorForm messages" />
+                    </h:commandButton>
+                </div>
+
+                <div class="section-title">Validaciones</div>
+                <div class="validation-box">
+                    <h:panelGroup id="messages">
+                        <h:messages errorClass="msg-error" infoClass="msg-info" />
+                    </h:panelGroup>
+                </div>
+            </div>
+
+            <div class="section-title">Directorio de Autores</div>
+            <div class="table-box">
+
+                <div class="filter-top">
+                    <div class="right-filter">
+                        <h:selectOneMenu id="genreFilter"
+                                         value="#{authorBean.selectedGenreFilter}"
+                                         styleClass="small-select">
+                            <f:selectItem itemLabel="Género" itemValue="0" />
+                            <f:selectItems value="#{authorBean.genreList}"
+                                           var="g"
+                                           itemValue="#{g.idGenre}"
+                                           itemLabel="#{g.genreName}" />
+                            <f:ajax listener="#{authorBean.filterByGenre}" render="authorTable countPanel" />
+                        </h:selectOneMenu>
+                    </div>
+                </div>
+
+                <h:dataTable id="authorTable"
+                             value="#{authorBean.filteredAuthorList}"
+                             var="a"
+                             styleClass="table-style">
+
+                    <h:column>
+                        <f:facet name="header">ID Autor</f:facet>
+                        #{a.idAuthor}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Nombre Autor</f:facet>
+                        #{a.authorName}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Teléfono</f:facet>
+                        #{a.phone}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Fecha Nacimiento</f:facet>
+                        #{a.birthDate}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Género Literario</f:facet>
+                        #{a.genreName}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Operaciones</f:facet>
+
+                        <h:commandButton value="EDITAR"
+                                         action="#{authorBean.prepareEdit}"
+                                         immediate="true"
+                                         styleClass="btn-small">
+                            <f:setPropertyActionListener target="#{authorBean.author}" value="#{a}" />
+                            <f:ajax execute="@this" render="authorForm messages" />
+                        </h:commandButton>
+
+                        <h:commandButton value="BORRAR"
+                                         action="#{authorBean.delete(a.idAuthor)}"
+                                         immediate="true"
+                                         styleClass="btn-small"
+                                         onclick="return confirm('¿Desea eliminar este autor?');">
+                            <f:ajax execute="@this" render="authorForm authorTable messages countPanel" />
+                        </h:commandButton>
+                    </h:column>
+
+                </h:dataTable>
+
+                <div class="bottom-bar">
+                    <h:panelGroup id="countPanel">
+                        <span class="count-text">Número de autores: #{authorBean.countVisibleAuthors()}</span>
+                    </h:panelGroup>
+
+                    <h:commandButton value="CONTAR"
+                                     action="#{authorBean.filterByGenre}"
+                                     styleClass="btn-main">
+                        <f:ajax execute="@this" render="countPanel" />
+                    </h:commandButton>
+                </div>
+
+            </div>
+
+        </h:form>
+    </div>
+</h:body>
+</html>
