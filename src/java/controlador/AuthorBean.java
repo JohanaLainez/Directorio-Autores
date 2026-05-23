@@ -27,6 +27,9 @@ public class AuthorBean implements Serializable {
     private int selectedGenreFilter;
     private String filterText = "";
     private boolean editing = false;
+    
+    // VARIABLE AGREGADA POR HENRY: Guarda el texto dinámico para la alerta en pantalla
+    private String mensajeAlerta = "";
 
     @PostConstruct
     public void init() {
@@ -44,13 +47,25 @@ public class AuthorBean implements Serializable {
 
     public void save() {
         try {
-            if (authorModel.authorExists(author.getAuthorName(), author.getBirthDate())) {
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN,
-                                "Validation",
-                                "This author has already been added."));
+            // LÓGICA DE CONTROL (Aporte Henry): Compara contra la lista en memoria
+            boolean autorRepetido = false;
+            if (this.authorList != null) {
+                for (Author a : this.authorList) {
+                    if (a.getAuthorName().trim().equalsIgnoreCase(this.author.getAuthorName().trim())) {
+                        autorRepetido = true;
+                        break;
+                    }
+                }
             }
 
+            // Si ya existe, inyectamos el texto directo que leerá el cuadro de Validaciones
+            if (autorRepetido) {
+                this.mensajeAlerta = "Aviso: El autor '" + this.author.getAuthorName() + "' ya fue agregado anteriormente.";
+            } else {
+                this.mensajeAlerta = ""; // Limpio si es un autor totalmente nuevo
+            }
+
+            // Se ejecuta el insert de todas formas porque la guía dice que NO debe impedir el guardado
             authorModel.insertAuthor(author);
 
             FacesContext.getCurrentInstance().addMessage(null,
@@ -63,10 +78,7 @@ public class AuthorBean implements Serializable {
             loadAuthors();
 
         } catch (Exception e) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                            "Error",
-                            e.getMessage()));
+            this.mensajeAlerta = "Error: " + e.getMessage();
         }
     }
 
@@ -156,6 +168,9 @@ public class AuthorBean implements Serializable {
         editing = false;
     }
 
+    // =========================================================================
+    // GETTERS Y SETTERS
+    // =========================================================================
     public Author getAuthor() {
         return author;
     }
@@ -202,5 +217,14 @@ public class AuthorBean implements Serializable {
 
     public void setEditing(boolean editing) {
         this.editing = editing;
+    }
+
+    // MÉTODOS AGREGADOS POR HENRY: Conexión directa con la alerta visual
+    public String getMensajeAlerta() {
+        return mensajeAlerta;
+    }
+
+    public void setMensajeAlerta(String mensajeAlerta) {
+        this.mensajeAlerta = mensajeAlerta;
     }
 }
