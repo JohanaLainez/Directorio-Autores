@@ -7,7 +7,7 @@ public class Conexion {
 
     private static final String URL = "jdbc:mysql://localhost:3306/Authors?useSSL=false&serverTimezone=UTC";
     private static final String USER = "root";
-    private static final String PASSWORD = "niko2025";
+    private static final String PASSWORD = "admin";
 
     public static Connection getConexion() {
         Connection con = null;

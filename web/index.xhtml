@@ -87,6 +87,10 @@
                 <div class="validation-box">
                     <h:panelGroup id="messages">
                         <h:messages errorClass="msg-error" infoClass="msg-info" />
+                        
+                        <h:outputText value="#{authorBean.mensajeAlerta}" 
+                                      rendered="#{not empty authorBean.mensajeAlerta}" 
+                                      style="color: red; font-weight: bold; display: block; margin-top: 5px;" />
                     </h:panelGroup>
                 </div>
             </div>
